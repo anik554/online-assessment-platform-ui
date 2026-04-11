@@ -9,13 +9,34 @@ export type AuthSession = {
 
 export async function getAuthSession(): Promise<AuthSession> {
   const cookieStore = await cookies();
-
   const token = cookieStore.get("accessToken")?.value;
-  const role = cookieStore.get("role")?.value as UserRole | undefined;
 
-  return {
-    token,
-    role,
-    isAuthenticated: !!token && !!role,
-  };
+  if (!token) {
+    return {
+      token: undefined,
+      role: undefined,
+      isAuthenticated: false,
+    };
+  }
+
+  try {
+    const payload = JSON.parse(
+      Buffer.from(token.split(".")[1], "base64").toString()
+    );
+
+    const role = payload.role as UserRole | undefined;
+
+    return {
+      token,
+      role,
+      isAuthenticated: !!role,
+    };
+  } catch (error) {
+    console.error("Failed to decode token", error);
+    return {
+      token,
+      role: undefined,
+      isAuthenticated: false,
+    };
+  }
 }
