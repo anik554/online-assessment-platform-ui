@@ -46,7 +46,10 @@ function isAuthRoute(pathname: string): boolean {
 }
 
 function getRouteOwner(pathname: string): UserRole | null {
-  for (const [role, patterns] of Object.entries(ROLE_ROUTES) as [UserRole, RegExp[]][]) {
+  for (const [role, patterns] of Object.entries(ROLE_ROUTES) as [
+    UserRole,
+    RegExp[],
+  ][]) {
     if (patterns.some((p) => p.test(pathname))) return role;
   }
   return null;
@@ -66,7 +69,9 @@ function clearAuthAndRedirect(request: NextRequest): NextResponse {
 export function proxy(request: NextRequest): NextResponse {
   const { pathname, searchParams } = request.nextUrl;
   const accessToken = request.cookies.get("accessToken")?.value ?? null;
-  const userRole: UserRole | null = accessToken ? getRoleFromToken(accessToken) : null;
+  const userRole: UserRole | null = accessToken
+    ? getRoleFromToken(accessToken)
+    : null;
 
   if (accessToken && !userRole) {
     return clearAuthAndRedirect(request);
@@ -81,6 +86,13 @@ export function proxy(request: NextRequest): NextResponse {
   }
 
   if (userRole && isAuth) {
+    const redirect = searchParams.get("redirect");
+    if (redirect) {
+      const owner = getRouteOwner(redirect);
+      if (owner === null || owner === userRole) {
+        return redirectTo(redirect, request);
+      }
+    }
     return redirectTo(DEFAULT_DASHBOARD[userRole], request);
   }
 
@@ -94,20 +106,8 @@ export function proxy(request: NextRequest): NextResponse {
     return redirectTo(DEFAULT_DASHBOARD[userRole], request);
   }
 
-  if (userRole && isAuth) {
-    const redirect = searchParams.get("redirect");
-    if (redirect) {
-      const owner = getRouteOwner(redirect);
-      if (owner === null || owner === userRole) {
-        return redirectTo(redirect, request);
-      }
-    }
-    return redirectTo(DEFAULT_DASHBOARD[userRole], request);
-  }
-
   return NextResponse.next();
 }
-
 
 export const config = {
   matcher: [
