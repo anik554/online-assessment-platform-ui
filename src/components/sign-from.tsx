@@ -17,11 +17,17 @@ export function SignIn() {
     mutate(data, {
       onSuccess: (res: any) => {
         const urlRedirect = searchParams.get("redirect");
-        const destination = urlRedirect || res?.data?.redirectUrl;
 
-        if (destination) {
-          router.push(destination);
-          router.refresh();
+        let destination = urlRedirect;
+
+        if (!destination) {
+          destination = res?.data?.redirectUrl;
+        }
+
+        if (destination && destination.startsWith("/")) {
+          router.replace(destination);
+        } else {
+          router.replace("/login");
         }
       },
     });
