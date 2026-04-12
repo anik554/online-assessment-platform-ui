@@ -1,32 +1,29 @@
+/* eslint-disable @typescript-eslint/no-explicit-any */
 "use client";
 import { useLogin } from "@/hooks/auth/useAuth";
 import { LoginFormData } from "@/interfaces/auth/user.interface";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 export function SignIn() {
   const router = useRouter();
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm<LoginFormData>();
+  const searchParams = useSearchParams();
+  const { register, handleSubmit } = useForm<LoginFormData>();
 
-  const { mutate, isPending, error } = useLogin();
+  const { mutate, isPending } = useLogin();
 
-    const onSubmit = (data: LoginFormData) => {
+  const onSubmit = (data: LoginFormData) => {
     mutate(data, {
       onSuccess: (res: any) => {
-  const redirectUrl = res?.data?.redirectUrl;
+        const urlRedirect = searchParams.get("redirect");
+        const destination = urlRedirect || res?.data?.redirectUrl;
 
-  if (redirectUrl) {
-    setTimeout(() => {
-      router.push(redirectUrl);
-      router.refresh();
-    }, 100); // small delay
-  }
-}
+        if (destination) {
+          router.push(destination);
+          router.refresh();
+        }
+      },
     });
   };
 
@@ -87,10 +84,15 @@ export function SignIn() {
           >
             {isPending ? "Logging in..." : "Submit"}
           </button>
-          <div>
-            <p>
-              If not please Register User{" "}
-              <Link href={"/register"}>Register</Link>
+          <div className="text-center mt-6">
+            <p className="text-sm text-gray-500">
+              Don’t have an account?{" "}
+              <Link
+                href="/register"
+                className="font-semibold text-blue-600 hover:text-blue-800 transition-colors"
+              >
+                Register
+              </Link>
             </p>
           </div>
         </form>

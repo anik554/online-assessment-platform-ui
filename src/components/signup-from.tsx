@@ -1,17 +1,25 @@
 "use client";
+import { useRegister } from "@/hooks/auth/useAuth";
 import { RegisterFormData } from "@/interfaces/auth/user.interface";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 export function SignUp() {
+  const router = useRouter();
   const {
     register,
     handleSubmit,
-    formState: { errors, isSubmitting },
   } = useForm<RegisterFormData>();
 
+  const { mutate, isPending } = useRegister();
+
   const onSubmit = (data: RegisterFormData) => {
-    console.log("data", data);
+    mutate(data, {
+      onSuccess: () => {
+        router.push("/login");
+      },
+    });
   };
 
   return (
@@ -80,14 +88,19 @@ export function SignUp() {
           <button
             type="submit"
             className="w-full py-3.5 bg-indigo-500 hover:bg-indigo-600 active:bg-indigo-700 text-white font-semibold text-sm rounded-full transition-colors"
-            disabled={isSubmitting}
+            disabled={isPending}
           >
-            {isSubmitting ? "Logging in..." : "Submit"}
+            {isPending ? "Creating user..." : "Register"}
           </button>
-          <div>
-            <p>
-              If already have an account{" "}
-              <Link href={"/login"}>Login</Link>
+          <div className="text-center mt-4">
+            <p className="text-sm text-gray-600">
+              Already have an account?{" "}
+              <Link
+                href="/login"
+                className="text-blue-600 font-medium hover:underline"
+              >
+                Login
+              </Link>
             </p>
           </div>
         </form>

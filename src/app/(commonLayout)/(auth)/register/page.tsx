@@ -1,12 +1,12 @@
-import { SignUp } from '@/components/signup-from'
-import React from 'react'
+import { SignUp } from "@/components/signup-from";
+
 
 const RegisterPage = () => {
   return (
     <>
-        <SignUp />
+      <SignUp />
     </>
-  )
-}
+  );
+};
 
-export default RegisterPage
+export default RegisterPage;
