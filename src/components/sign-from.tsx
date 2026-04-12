@@ -3,11 +3,10 @@
 import { useLogin } from "@/hooks/auth/useAuth";
 import { LoginFormData } from "@/interfaces/auth/user.interface";
 import Link from "next/link";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { useForm } from "react-hook-form";
 
 export function SignIn() {
-  const router = useRouter();
   const searchParams = useSearchParams();
   const { register, handleSubmit } = useForm<LoginFormData>();
 
@@ -18,16 +17,12 @@ export function SignIn() {
       onSuccess: (res: any) => {
         const urlRedirect = searchParams.get("redirect");
 
-        let destination = urlRedirect;
-
-        if (!destination) {
-          destination = res?.data?.redirectUrl;
-        }
+        const destination = urlRedirect || res?.data?.redirectUrl;
 
         if (destination && destination.startsWith("/")) {
-          router.replace(destination);
+          window.location.href = destination;
         } else {
-          router.replace("/login");
+          window.location.href = "/login";
         }
       },
     });
